@@ -1,46 +1,107 @@
+import pandas as pd
 import streamlit as st
 
+from src.data.dataset_profile import profile_dataset
 from src.data_loader import DataValidationError, load_csv
 
 st.title("Traffic Analysis")
-st.caption("Upload and inspect IoT network traffic data.")
+st.caption("Explore and validate IoT network traffic datasets.")
 
-uploaded_file = st.file_uploader(
-    "Upload a network traffic dataset",
-    type=["csv"],
-    help="Select a CSV file containing network traffic features.",
-)
+uploaded_file = st.file_uploader("Upload a network traffic dataset", type=["csv"])
 
-if uploaded_file is not None:
-    try:
-        dataframe = load_csv(uploaded_file.getvalue())
-    except DataValidationError as exc:
-        st.error(f"Invalid dataset: {exc}")
+if uploaded_file is None:
+    st.info("Upload a CSV file to begin traffic analysis.")
+    st.stop()
+
+try:
+    dataframe = load_csv(uploaded_file.getvalue())
+except DataValidationError as exc:
+    st.error(f"Invalid dataset: {exc}")
+    st.stop()
+
+profile = profile_dataset(dataframe)
+
+st.success("Dataset loaded successfully.")
+
+st.subheader("Dataset Overview")
+
+col1, col2, col3, col4 = st.columns(4)
+
+col1.metric("Total Records", f"{profile.records:,}")
+col2.metric("Features", profile.features)
+col3.metric("Missing Values", f"{profile.missing_values:,}")
+col4.metric("Duplicate Rows", f"{profile.duplicate_rows:,}")
+
+st.divider()
+
+if not profile.class_distribution.empty:
+    st.subheader("Traffic Class Distribution")
+
+    class_counts = profile.class_distribution.rename_axis("Traffic Class").reset_index(
+        name="Records"
+    )
+
+    st.bar_chart(
+        class_counts,
+        x="Traffic Class",
+        y="Records",
+        horizontal=True,
+    )
+
+if not profile.binary_distribution.empty:
+    st.subheader("Normal vs Anomalous Traffic")
+
+    normal_count = int(profile.binary_distribution.get(0, 0))
+    anomalous_count = int(profile.binary_distribution.get(1, 0))
+
+    total = normal_count + anomalous_count
+
+    normal_percent = normal_count / total * 100
+    anomalous_percent = anomalous_count / total * 100
+
+    col1, col2 = st.columns(2)
+
+    col1.metric(
+        "Normal Traffic",
+        f"{normal_percent:.1f}%",
+    )
+    col2.metric(
+        "Anomalous Traffic",
+        f"{anomalous_percent:.1f}%",
+    )
+
+    binary_counts = pd.DataFrame(
+        {
+            "Traffic Type": ["Normal", "Anomalous"],
+            "Records": [normal_count, anomalous_count],
+        }
+    )
+
+    st.bar_chart(
+        binary_counts,
+        x="Traffic Type",
+        y="Records",
+    )
+
+    if profile.conflicting_labels:
+        st.error(f"Conflicting feature labels: {profile.conflicting_labels}")
     else:
-        st.success("Dataset loaded successfully.")
+        st.success("No conflicting binary labels detected.")
 
-        col1, col2, col3 = st.columns(3)
+st.divider()
 
-        col1.metric("Total Records", f"{len(dataframe):,}")
-        col2.metric("Features", len(dataframe.columns))
-        col3.metric(
-            "Missing Values",
-            f"{dataframe.isna().sum().sum():,}",
-        )
+st.subheader("Dataset Preview")
+st.dataframe(dataframe.head(100), width="stretch")
 
-        st.subheader("Dataset Preview")
-        st.dataframe(dataframe.head(100), width="stretch")
+with st.expander("Feature Information"):
+    feature_info = pd.DataFrame(
+        {
+            "Feature": dataframe.columns,
+            "Data Type": dataframe.dtypes.astype(str).values,
+            "Missing Values": dataframe.isna().sum().values,
+        }
+    )
 
-        with st.expander("Column Information"):
-            st.dataframe(
-                {
-                    "Column": dataframe.columns,
-                    "Data Type": dataframe.dtypes.astype(str).values,
-                    "Missing Values": dataframe.isna().sum().values,
-                },
-                width="stretch",
-            )
+    st.dataframe(feature_info, width="stretch")
 
-        st.info("ML predictions will be available after model integration.")
-else:
-    st.info("Upload a CSV file to begin.")
+st.info("Machine learning predictions will be available after model integration.")

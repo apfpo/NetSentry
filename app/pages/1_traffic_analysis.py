@@ -3,6 +3,7 @@ import streamlit as st
 
 from src.data.dataset_profile import profile_dataset
 from src.data_loader import DataValidationError, load_csv
+from src.models.predict import MODEL_FILES, load_model, predict_traffic
 
 st.title("Traffic Analysis")
 st.caption("Explore and validate IoT network traffic datasets.")
@@ -105,3 +106,61 @@ with st.expander("Feature Information"):
     st.dataframe(feature_info, width="stretch")
 
 st.info("Machine learning predictions will be available after model integration.")
+
+st.divider()
+
+st.subheader("ML Traffic Detection")
+
+st.caption(
+    "Classify network traffic as Normal or Anomalous "
+    "using a trained machine learning model."
+)
+
+selected_model = st.selectbox(
+    "Select detection model",
+    options=list(MODEL_FILES.keys()),
+)
+
+if st.button("Run Detection", type="primary"):
+    try:
+        with st.spinner("Analyzing network traffic..."):
+            artifact = load_model(selected_model)
+            predictions = predict_traffic(dataframe, artifact)
+
+    except (OSError, ValueError, KeyError, TypeError) as exc:
+        st.error(f"Detection failed: {exc}")
+    else:
+        normal_count = int((predictions["prediction"] == 0).sum())
+        anomaly_count = int((predictions["prediction"] == 1).sum())
+        anomaly_rate = anomaly_count / len(predictions) * 100
+
+        st.success("Traffic analysis completed.")
+
+        col1, col2, col3 = st.columns(3)
+
+        col1.metric("Normal Traffic", f"{normal_count:,}")
+        col2.metric("Detected Anomalies", f"{anomaly_count:,}")
+        col3.metric("Anomaly Rate", f"{anomaly_rate:.2f}%")
+
+        st.subheader("Detection Results")
+
+        st.dataframe(
+            predictions.head(100),
+            width="stretch",
+        )
+
+        st.subheader("Prediction Distribution")
+
+        counts = predictions["prediction_label"].value_counts()
+
+        st.bar_chart(counts)
+
+        csv_data = predictions.to_csv(index=False)
+
+        st.download_button(
+            label="Download Predictions CSV",
+            data=csv_data,
+            file_name="netsentry_predictions.csv",
+            mime="text/csv",
+            on_click="ignore",
+        )

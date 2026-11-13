@@ -183,6 +183,7 @@ cython_debug/
 # CICIoT2023 datasets
 data/raw/
 data/processed/
+artifacts/models/
 
 # Python test cache
 .pytest_cache/

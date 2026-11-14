@@ -13,6 +13,7 @@ RUN python -m pip install --no-cache-dir -r requirements.txt
 COPY app/ app/
 COPY src/ src/
 COPY .streamlit/ .streamlit/
+COPY artifacts/models/ artifacts/models/
 
 EXPOSE 8501
 

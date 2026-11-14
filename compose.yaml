@@ -1,0 +1,12 @@
+services:
+  netsentry:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: netsentry
+    ports:
+      - "127.0.0.1:8501:8501"
+    volumes:
+      - ./artifacts/models:/app/artifacts/models:ro
+      - ./data/processed/splits:/app/data/processed/splits:ro
+    restart: unless-stopped

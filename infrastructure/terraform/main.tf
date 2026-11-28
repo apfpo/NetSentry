@@ -6,7 +6,7 @@ provider "azurerm" {
 
 resource "azurerm_resource_group" "netsentry" {
   name     = "rg-netsentry-suml"
-  location = var.location
+  location = "westeurope"
 
   tags = {
     project     = "NetSentry"
@@ -17,7 +17,7 @@ resource "azurerm_resource_group" "netsentry" {
 
 resource "azurerm_container_app_environment" "netsentry" {
   name                = "cae-netsentry-suml"
-  location            = azurerm_resource_group.netsentry.location
+  location            = var.location
   resource_group_name = azurerm_resource_group.netsentry.name
 
   tags = {
@@ -27,12 +27,22 @@ resource "azurerm_container_app_environment" "netsentry" {
   }
 }
 
-
 resource "azurerm_container_app" "netsentry" {
   name                         = "ca-netsentry-suml"
   container_app_environment_id = azurerm_container_app_environment.netsentry.id
   resource_group_name          = azurerm_resource_group.netsentry.name
   revision_mode                = "Single"
+
+  secret {
+    name  = "ghcr-token"
+    value = var.ghcr_token
+  }
+
+  registry {
+    server               = "ghcr.io"
+    username             = var.ghcr_username
+    password_secret_name = "ghcr-token"
+  }
 
   template {
     min_replicas = 0

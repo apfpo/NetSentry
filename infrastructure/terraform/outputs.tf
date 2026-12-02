@@ -14,6 +14,6 @@ output "container_app_name" {
 }
 
 output "container_app_url" {
-  description = "Public URL of NetSentry"
-  value       = "https://${azurerm_container_app.netsentry.latest_revision_fqdn}"
+  description = "Stable HTTPS URL of the NetSentry application"
+  value       = "https://${azurerm_container_app.netsentry.ingress[0].fqdn}"
 }

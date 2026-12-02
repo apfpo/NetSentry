@@ -1,0 +1,55 @@
+name: Deploy NetSentry to Azure
+
+on:
+  workflow_run:
+    workflows:
+      - Publish NetSentry Image
+    types:
+      - completed
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+concurrency:
+  group: netsentry-azure-deployment
+  cancel-in-progress: false
+
+jobs:
+  deploy:
+    if: ${{ github.event.workflow_run.conclusion == 'success' && github.event.workflow_run.head_branch == 'main' }}
+    runs-on: ubuntu-latest
+
+    permissions:
+      contents: read
+      id-token: write
+
+    steps:
+      - name: Log in to Azure
+        uses: azure/login@v2
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+
+      - name: Deploy Docker image
+        shell: bash
+        env:
+          REPOSITORY: ${{ github.repository }}
+          IMAGE_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: |
+          IMAGE="ghcr.io/${REPOSITORY,,}:sha-${IMAGE_SHA}"
+
+          az containerapp update \
+            --name ca-netsentry-suml \
+            --resource-group rg-netsentry-suml \
+            --image "$IMAGE"
+
+      - name: Show application URL
+        run: |
+          az containerapp show \
+            --name ca-netsentry-suml \
+            --resource-group rg-netsentry-suml \
+            --query properties.configuration.ingress.fqdn \
+            --output tsv

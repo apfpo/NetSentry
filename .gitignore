@@ -187,3 +187,9 @@ artifacts/models/
 
 # Python test cache
 .pytest_cache/
+
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+*.tfplan

@@ -1,3 +1,5 @@
+from datetime import UTC, datetime
+
 import pandas as pd
 import streamlit as st
 
@@ -8,14 +10,34 @@ from src.models.predict import MODEL_FILES, load_model, predict_traffic
 st.title("Traffic Analysis")
 st.caption("Explore and validate IoT network traffic datasets.")
 
-uploaded_file = st.file_uploader("Upload a network traffic dataset", type=["csv"])
+uploaded_file = st.file_uploader(
+    "Upload a network traffic dataset",
+    type=["csv"],
+)
 
-if uploaded_file is None:
+if uploaded_file is not None:
+    uploaded_bytes = uploaded_file.getvalue()
+
+    if st.session_state.get("traffic_csv_bytes") != uploaded_bytes:
+        st.session_state.traffic_csv_bytes = uploaded_bytes
+        st.session_state.traffic_csv_name = uploaded_file.name
+
+if "traffic_csv_bytes" not in st.session_state:
     st.info("Upload a CSV file to begin traffic analysis.")
     st.stop()
 
+if uploaded_file is None:
+    st.success(
+        f"Using previously uploaded dataset: {st.session_state.traffic_csv_name}"
+    )
+
+    if st.button("Remove dataset"):
+        del st.session_state["traffic_csv_bytes"]
+        del st.session_state["traffic_csv_name"]
+        st.rerun()
+
 try:
-    dataframe = load_csv(uploaded_file.getvalue())
+    dataframe = load_csv(st.session_state.traffic_csv_bytes)
 except DataValidationError as exc:
     st.error(f"Invalid dataset: {exc}")
     st.stop()
@@ -62,14 +84,8 @@ if not profile.binary_distribution.empty:
 
     col1, col2 = st.columns(2)
 
-    col1.metric(
-        "Normal Traffic",
-        f"{normal_percent:.1f}%",
-    )
-    col2.metric(
-        "Anomalous Traffic",
-        f"{anomalous_percent:.1f}%",
-    )
+    col1.metric("Normal Traffic", f"{normal_percent:.1f}%")
+    col2.metric("Anomalous Traffic", f"{anomalous_percent:.1f}%")
 
     binary_counts = pd.DataFrame(
         {
@@ -105,8 +121,6 @@ with st.expander("Feature Information"):
 
     st.dataframe(feature_info, width="stretch")
 
-st.info("Machine learning predictions will be available after model integration.")
-
 st.divider()
 
 st.subheader("ML Traffic Detection")
@@ -130,9 +144,22 @@ if st.button("Run Detection", type="primary"):
     except (OSError, ValueError, KeyError, TypeError) as exc:
         st.error(f"Detection failed: {exc}")
     else:
+        total_records = len(predictions)
         normal_count = int((predictions["prediction"] == 0).sum())
         anomaly_count = int((predictions["prediction"] == 1).sum())
-        anomaly_rate = anomaly_count / len(predictions) * 100
+        anomaly_rate = anomaly_count / total_records * 100 if total_records else 0
+
+        if "monitoring_history" not in st.session_state:
+            st.session_state.monitoring_history = []
+
+        st.session_state.monitoring_history.append(
+            {
+                "timestamp": datetime.now(UTC).isoformat(),
+                "model": selected_model,
+                "total_records": total_records,
+                "anomaly_count": anomaly_count,
+            }
+        )
 
         st.success("Traffic analysis completed.")
 

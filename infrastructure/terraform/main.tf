@@ -77,4 +77,10 @@ resource "azurerm_container_app" "netsentry" {
     environment = "development"
     managed_by  = "terraform"
   }
+
+  lifecycle {
+    ignore_changes = [
+      template[0].container[0].image
+    ]
+  }
 }

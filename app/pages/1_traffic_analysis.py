@@ -1,7 +1,9 @@
 from datetime import UTC, datetime
 
 import pandas as pd
+import plotly.graph_objects as go
 import streamlit as st
+from sklearn.metrics import confusion_matrix
 
 from src.data.dataset_profile import profile_dataset
 from src.data_loader import DataValidationError, load_csv
@@ -181,6 +183,99 @@ if st.button("Run Detection", type="primary"):
         counts = predictions["prediction_label"].value_counts()
 
         st.bar_chart(counts)
+
+        st.divider()
+        st.subheader("Prediction Evaluation")
+
+        if "binary_label" in dataframe.columns:
+            actual = pd.to_numeric(
+                dataframe["binary_label"],
+                errors="coerce",
+            )
+
+            if actual.notna().all() and actual.isin([0, 1]).all():
+                actual = actual.astype(int)
+                predicted = predictions["prediction"]
+
+                comparison = pd.DataFrame(
+                    {
+                        "Traffic Type": ["Normal", "Anomalous"],
+                        "Actual": [
+                            int((actual == 0).sum()),
+                            int((actual == 1).sum()),
+                        ],
+                        "Predicted": [
+                            int((predicted == 0).sum()),
+                            int((predicted == 1).sum()),
+                        ],
+                    }
+                )
+
+                st.subheader("Actual vs Predicted")
+
+                st.bar_chart(
+                    comparison,
+                    x="Traffic Type",
+                    y=["Actual", "Predicted"],
+                )
+
+                matrix = confusion_matrix(
+                    actual,
+                    predicted,
+                    labels=[0, 1],
+                )
+
+                tn, fp, fn, tp = matrix.ravel()
+
+                st.subheader("Confusion Matrix")
+
+                figure = go.Figure(
+                    data=go.Heatmap(
+                        z=matrix,
+                        x=["Predicted Normal", "Predicted Anomalous"],
+                        y=["Actual Normal", "Actual Anomalous"],
+                        colorscale="Blues",
+                        texttemplate="%{z}",
+                        showscale=False,
+                    )
+                )
+
+                figure.update_layout(
+                    height=350,
+                    xaxis_title="Predicted Label",
+                    yaxis_title="Actual Label",
+                    yaxis={"autorange": "reversed"},
+                )
+
+                st.plotly_chart(figure, width="stretch")
+
+                recall = tp / (tp + fn) if tp + fn else None
+                fpr = fp / (fp + tn) if fp + tn else None
+
+                col1, col2, col3, col4 = st.columns(4)
+
+                col1.metric("True Positives", f"{tp:,}")
+                col2.metric("False Positives", f"{fp:,}")
+                col3.metric(
+                    "Attack Recall",
+                    f"{recall:.2%}" if recall is not None else "N/A",
+                )
+                col4.metric(
+                    "False Positive Rate",
+                    f"{fpr:.2%}" if fpr is not None else "N/A",
+                )
+
+                st.caption("Evaluation uses the binary_label column as ground truth.")
+            else:
+                st.warning(
+                    "Ground-truth evaluation requires valid binary "
+                    "labels containing only 0 and 1."
+                )
+        else:
+            st.info(
+                "No ground-truth labels found. Prediction results "
+                "are available, but accuracy cannot be evaluated."
+            )
 
         csv_data = predictions.to_csv(index=False)
 

@@ -23,15 +23,20 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          mkdir -p artifacts/models
-          gh release download models-v1 \
+          mkdir -p artifacts/models artifacts/automl artifacts/release
+
+          gh release download models-v2 \
             --repo "$GITHUB_REPOSITORY" \
             --pattern "*.joblib" \
-            --dir artifacts/models
+            --dir artifacts/release
 
           for model in logistic_regression random_forest isolation_forest; do
-            test -s "artifacts/models/${model}.joblib"
+            test -s "artifacts/release/${model}.joblib"
+            mv "artifacts/release/${model}.joblib" "artifacts/models/${model}.joblib"
           done
+
+          test -s artifacts/release/best_model.joblib
+          mv artifacts/release/best_model.joblib artifacts/automl/best_model.joblib
 
       - name: Set up Docker Buildx
         uses: docker/setup-buildx-action@v3

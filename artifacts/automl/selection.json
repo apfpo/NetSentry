@@ -1,0 +1,13 @@
+{
+  "candidate_id": "LR-B",
+  "model_name": "Logistic Regression",
+  "variant": "Baseline",
+  "parameters": {},
+  "validation_f1": 1.0,
+  "validation_fpr": 0.0,
+  "validation_recall": 1.0,
+  "threshold": null,
+  "selection_metric": "validation_f1",
+  "tie_breaker": "lower_fpr_then_baseline_then_model_order",
+  "random_seed": 42
+}

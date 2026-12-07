@@ -15,5 +15,10 @@ data/processed/
 tests/
 docs/
 artifacts/**
+!artifacts/
 !artifacts/models/
-!artifacts/models/*.joblib
+!artifacts/models/logistic_regression.joblib
+!artifacts/models/random_forest.joblib
+!artifacts/models/isolation_forest.joblib
+!artifacts/automl/
+!artifacts/automl/best_model.joblib

@@ -5,11 +5,13 @@ import numpy as np
 import pandas as pd
 
 MODEL_DIR = Path("artifacts/models")
+AUTOML_MODEL_FILE = Path("artifacts/automl/best_model.joblib")
 
 MODEL_FILES = {
     "Logistic Regression": "logistic_regression.joblib",
     "Random Forest": "random_forest.joblib",
     "Isolation Forest": "isolation_forest.joblib",
+    "AutoML Selected": "best_model.joblib",
 }
 
 
@@ -17,7 +19,10 @@ def load_model(model_name: str) -> dict:
     if model_name not in MODEL_FILES:
         raise ValueError(f"Unknown model: {model_name}")
 
-    model_path = MODEL_DIR / MODEL_FILES[model_name]
+    if model_name == "AutoML Selected":
+        model_path = AUTOML_MODEL_FILE
+    else:
+        model_path = MODEL_DIR / MODEL_FILES[model_name]
 
     if not model_path.is_file():
         raise FileNotFoundError(f"Model not found: {model_path}")

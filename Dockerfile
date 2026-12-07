@@ -14,6 +14,7 @@ COPY app/ app/
 COPY src/ src/
 COPY .streamlit/ .streamlit/
 COPY artifacts/models/ artifacts/models/
+COPY artifacts/automl/best_model.joblib artifacts/automl/best_model.joblib
 
 EXPOSE 8501
 

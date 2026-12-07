@@ -1,0 +1,19 @@
+candidate_id,model,variant,dataset,records,parameters,threshold,accuracy,precision,recall,f1,fpr,tn,fp,fn,tp
+LR-B,Logistic Regression,Baseline,Selection,1446,{},,1.0,1.0,1.0,1.0,0.0,374,0,0,1072
+LR-B,Logistic Regression,Baseline,Known Test,2893,{},,1.0,1.0,1.0,1.0,0.0,750,0,0,2143
+LR-B,Logistic Regression,Baseline,Unseen Recon-PortScan,4973,{},,0.14799919565654535,1.0,0.14799919565654535,0.25783850061306707,,0,0,4237,736
+LR-O,Logistic Regression,Optimized,Selection,1446,"{""classifier__C"": 10.0, ""classifier__class_weight"": ""balanced""}",,1.0,1.0,1.0,1.0,0.0,374,0,0,1072
+LR-O,Logistic Regression,Optimized,Known Test,2893,"{""classifier__C"": 10.0, ""classifier__class_weight"": ""balanced""}",,1.0,1.0,1.0,1.0,0.0,750,0,0,2143
+LR-O,Logistic Regression,Optimized,Unseen Recon-PortScan,4973,"{""classifier__C"": 10.0, ""classifier__class_weight"": ""balanced""}",,0.1449829077015886,1.0,0.1449829077015886,0.2532490340709519,,0,0,4252,721
+RF-B,Random Forest,Baseline,Selection,1446,{},,1.0,1.0,1.0,1.0,0.0,374,0,0,1072
+RF-B,Random Forest,Baseline,Known Test,2893,{},,1.0,1.0,1.0,1.0,0.0,750,0,0,2143
+RF-B,Random Forest,Baseline,Unseen Recon-PortScan,4973,{},,0.17615121656947516,1.0,0.17615121656947516,0.2995383826295093,,0,0,4097,876
+RF-O,Random Forest,Optimized,Selection,1446,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 1, ""classifier__n_estimators"": 200}",,1.0,1.0,1.0,1.0,0.0,374,0,0,1072
+RF-O,Random Forest,Optimized,Known Test,2893,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 1, ""classifier__n_estimators"": 200}",,1.0,1.0,1.0,1.0,0.0,750,0,0,2143
+RF-O,Random Forest,Optimized,Unseen Recon-PortScan,4973,"{""classifier__max_depth"": 10, ""classifier__min_samples_leaf"": 1, ""classifier__n_estimators"": 200}",,0.12085260406193445,1.0,0.12085260406193445,0.21564406171510586,,0,0,4372,601
+IF-B,Isolation Forest,Baseline,Selection,1446,{},0.4356599733672654,0.9149377593360996,0.9072961373390558,0.9860074626865671,0.9450156459544032,0.2887700534759358,266,108,15,1057
+IF-B,Isolation Forest,Baseline,Known Test,2893,{},0.4356599733672654,0.9267196681645351,0.9203308663474097,0.9864675688287448,0.9522522522522523,0.244,567,183,29,2114
+IF-B,Isolation Forest,Baseline,Unseen Recon-PortScan,4973,{},0.4356599733672654,0.6609692338628594,1.0,0.6609692338628594,0.7958837772397095,,0,0,1686,3287
+IF-05,Isolation Forest,Optimized,Selection,1446,"{""detector__max_features"": 0.75, ""detector__max_samples"": 256, ""detector__n_estimators"": 100}",0.4623872085463778,0.9363762102351314,0.9351687388987566,0.9822761194029851,0.9581437670609645,0.19518716577540107,301,73,19,1053
+IF-05,Isolation Forest,Optimized,Known Test,2893,"{""detector__max_features"": 0.75, ""detector__max_samples"": 256, ""detector__n_estimators"": 100}",0.4623872085463778,0.9450397511234013,0.9440465532676813,0.9841343910405973,0.9636737491432488,0.16666666666666666,625,125,34,2109
+IF-05,Isolation Forest,Optimized,Unseen Recon-PortScan,4973,"{""detector__max_features"": 0.75, ""detector__max_samples"": 256, ""detector__n_estimators"": 100}",0.4623872085463778,0.5455459481198471,1.0,0.5455459481198471,0.7059588862867552,,0,0,2260,2713
